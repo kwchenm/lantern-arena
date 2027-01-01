@@ -210,7 +210,7 @@ async function settings() {
       .map(([k, v]) => `<button data-k="${k}">${v.n}</button>`)
       .join(
         '',
-      )}</div><p id="dfx"></p><p style="margin-top:8px">手機震動</p><div class="seg" id="vb"><button data-k="1">開</button><button data-k="0">關</button></div><p style="margin-top:8px">特效</p><div class="seg" id="lw"><button data-k="0">華麗</button><button data-k="1">省電</button></div><p style="margin-top:14px;font-size:13px;line-height:1.6;color:#6b5a63">人物和場地：用 Grok 畫的原創圖。劇情、程式、音樂、音效：Claude 製作。字型：Dela Gothic One、Noto Sans CJK（SIL 開放字型授權）。</p>`,
+      )}</div><p id="dfx"></p><p style="margin-top:8px">手機震動</p><div class="seg" id="vb"><button data-k="1">開</button><button data-k="0">關</button></div><p style="margin-top:8px">特效</p><div class="seg" id="lw"><button data-k="0">華麗</button><button data-k="1">省電</button></div><p style="margin-top:14px;font-size:13px;line-height:1.6;color:#b9ab8d">人物、頭像和場地：用 Gemini 畫的原創圖。大招特效圖：Grok。劇情、程式、音樂、音效：Claude 製作。字型：Noto Serif TC（SIL 開放字型授權）。</p>`,
     [['好了', 1]],
   );
   const seg = (q, get, set) => {
@@ -793,7 +793,7 @@ async function chapter(i) {
       if (i < CHAPTERS.length - 1) return chapters();
       await narrate(ENDING);
       await show(
-        '<h2>全部完成！</h2><p>謝謝你陪阿獅打完擂台。</p><p>「燭蛾君」現在可以在自由對戰裡使用了。</p><p style="margin-top:14px;font-size:14px">人物、場地：用 Grok 畫的全新原創角色。<br>劇情、招式、程式、音樂、音效：Claude 製作。</p>',
+        '<h2>全部完成！</h2><p>謝謝你陪阿獅打完擂台。</p><p>「燭蛾君」現在可以在自由對戰裡使用了。</p><p style="margin-top:14px;font-size:14px">人物、場地：用 Gemini 畫的全新原創角色。<br>大招特效圖：Grok。<br>劇情、招式、程式、音樂、音效：Claude 製作。</p>',
         [['回選單', 1, 'red']],
       );
       return menu();
@@ -900,7 +900,7 @@ async function fight(o) {
   });
 }
 function result(r, title, btns, more = '') {
-  const s = r.b.s[0],
+  const s = r.b.s[r.b.two ? r.win : 0], // 雙人對戰看贏的那一邊
     win = r.win === 0,
     hp = Math.max(0, Math.ceil(s.hp)),
     pt = hp * 0.5 + s.log.evade * 9 + s.log.perfect * 7 + (win ? 22 : 0),
