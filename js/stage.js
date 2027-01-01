@@ -182,7 +182,7 @@ export class Stage {
     this.u = this.cv.width / this.wide;
   }
   get gapX() {
-    return this.wide > 900 ? (this.tight ? 160 : 215) : this.wide > 600 ? 178 : 142;
+    return this.wide > 900 ? 215 : this.wide > 600 ? 178 : 142;
   }
   setScene(img, amb, gy = 0.87) {
     this.bg = img;

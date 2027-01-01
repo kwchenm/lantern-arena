@@ -7,7 +7,6 @@ import {
   CHAPTERS,
   OPENING,
   ENDING,
-  HOWTO,
   LEVELS,
   GROUPS,
   GROUP_ORDER,
@@ -21,6 +20,7 @@ import { Stage, FONT } from './stage.js';
 import { Sound, LOOP } from './audio.js';
 import { Battle } from './battle.js';
 import { tutorial, dummy } from './lesson.js';
+import { CARDS } from './cards.js';
 
 Object.assign(LOOP, LOOPS);
 const $ = (q, r = document) => r.querySelector(q),
@@ -158,16 +158,17 @@ async function artOf(p, bg) {
   trim([bg, ...p.flatMap((q) => ['f_' + q.id, 'fx_' + q.id])]);
   const [B, ...r] = await Promise.all([
     img(bg),
-    ...p.flatMap((q) => [img('f_' + q.id), img('b_' + q.id + '_0'), img('b_' + q.id + '_1'), img('fx_' + q.id)]),
+    ...p.flatMap((q) => [img('f_' + q.id), img('b_' + q.id + '_0'), img('b_' + q.id + '_1'), img('fx_' + q.id), img('h_' + q.id)]),
   ]);
-  const o = { bg: B, f: [], b: [], p: [] };
+  const o = { bg: B, f: [], b: [], p: [], h: [] };
   p.forEach((q, i) => {
-    const [f, b0, b1, x] = r.slice(i * 4, i * 4 + 4),
+    const [f, b0, b1, x, h] = r.slice(i * 5, i * 5 + 5),
       sh = q.shadow,
       col = 'rgba(26,6,58,.8)';
     o.f.push({ img: sh ? tint(f, col) : f, frames: ATLAS[q.id] });
     o.b.push(sh ? [tint(b0, col), tint(b1, col)] : [b0, b1]);
     o.p.push(x);
+    o.h.push(sh ? tint(h, col) : h);
   });
   return o;
 }
@@ -197,11 +198,39 @@ function show(html, btns = [], cls = '') {
     pop.onclick = null;
   });
 }
+// 怎麼玩：三張圖解卡，一張圖一句話
 const howto = () =>
-  show(
-    `<h2>怎麼玩</h2><dl>${HOWTO.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><h2 class="v" style="font-size:19px;margin:16px 0 6px">用鍵盤玩</h2><p>方向：W A S D 或方向鍵。顏色：F 打、G 術、H 守、J 氣。<br>圈圈和連點：按空白鍵或任何一個鍵。<br>兩個人玩：左邊用 W A S D＋F G H J，右邊用方向鍵＋U I O P。</p>`,
-    [['知道了', 1]],
-  );
+  new Promise((res) => {
+    let n = 0;
+    const draw = () => {
+      pop.innerHTML = '';
+      const end = n === CARDS.length - 1,
+        w = el(
+          `<div class="win how"><h2></h2>${CARDS[n].svg}<p class="cap"></p>${end ? '<p class="kb">用鍵盤玩：方向 W A S D 或方向鍵，顏色 F 打、G 術、H 守、J 氣，空白鍵點圈圈。兩個人玩：左邊 W A S D＋F G H J，右邊方向鍵＋U I O P。</p>' : ''}<div class="dots3">${CARDS.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div><div class="bt row"><button class="btn gray bk2"><span>上一頁</span></button><button class="btn red nx"><span>${end ? '知道了' : '下一頁'}</span></button></div></div>`,
+        );
+      $('h2', w).textContent = `${n + 1}／${CARDS.length}　${CARDS[n].t}`;
+      $('.cap', w).textContent = CARDS[n].x;
+      $('.bk2', w).style.visibility = n ? '' : 'hidden';
+      $('.bk2', w).onclick = () => {
+        audio.sfx('tick');
+        n--;
+        draw();
+      };
+      $('.nx', w).onclick = () => {
+        audio.sfx('ok');
+        if (end) {
+          closePop();
+          return res();
+        }
+        n++;
+        draw();
+      };
+      pop.append(w);
+      pop.hidden = false;
+      pop.onclick = null;
+    };
+    draw();
+  });
 async function settings() {
   const p = show(
     `<h2>設定</h2><label>音樂<input type="range" id="vm" min="0" max="100" value="${S.m * 100}"></label><label>音效<input type="range" id="vs" min="0" max="100" value="${S.s * 100}"></label><p style="margin-top:8px">難度</p><div class="seg" id="df">${Object.entries(
@@ -210,7 +239,7 @@ async function settings() {
       .map(([k, v]) => `<button data-k="${k}">${v.n}</button>`)
       .join(
         '',
-      )}</div><p id="dfx"></p><p style="margin-top:8px">手機震動</p><div class="seg" id="vb"><button data-k="1">開</button><button data-k="0">關</button></div><p style="margin-top:8px">特效</p><div class="seg" id="lw"><button data-k="0">華麗</button><button data-k="1">省電</button></div><p style="margin-top:14px;font-size:13px;line-height:1.6;color:#b9ab8d">人物、頭像和場地：用 Gemini 畫的原創圖。大招特效圖：Grok。劇情、程式、音樂、音效：Claude 製作。字型：Noto Serif TC（SIL 開放字型授權）。</p>`,
+      )}</div><p id="dfx"></p><p style="margin-top:8px">手機震動</p><div class="seg" id="vb"><button data-k="1">開</button><button data-k="0">關</button></div><p style="margin-top:8px">特效</p><div class="seg" id="lw"><button data-k="0">華麗</button><button data-k="1">省電</button></div><p style="margin-top:14px;font-size:14px;line-height:1.6;color:#b9ab8d">人物、頭像和場地：用 Gemini 畫的原創圖。大招特效圖：Grok。劇情、程式、音樂、音效：Claude 製作。字型：Noto Serif TC（SIL 開放字型授權）。</p>`,
     [['好了', 1]],
   );
   const seg = (q, get, set) => {
@@ -266,13 +295,20 @@ async function settings() {
 }
 
 // ───────── 選單 ─────────
-const face = (id, size = 160) => {
+const LOCK =
+  '<svg class="lock" viewBox="0 0 40 46"><path d="M10 20v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#0a0c11" stroke-width="9"/><path d="M10 21v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#f5d06a" stroke-width="5"/><rect x="4" y="19" width="32" height="24" rx="4" fill="#caa052" stroke="#0a0c11" stroke-width="2.500"/><path d="M20 27a3.500 3.500 0 0 1 2 6.400V38h-4v-4.600A3.500 3.500 0 0 1 20 27z" fill="#0a0c11"/></svg>';
+const face = (id, no, size = 224) => {
+  // 小頭像。還沒開放的人只看得到剪影
   const c = document.createElement('canvas');
   c.width = c.height = size;
-  img('b_' + id + '_0')
+  img('h_' + id)
     .then((b) => {
-      const w = b.width * 0.8;
-      c.getContext('2d').drawImage(b, b.width * 0.1, b.height * 0.06, w, w, 0, 0, size, size);
+      const x = c.getContext('2d');
+      if (no) {
+        x.shadowColor = '#8fa3c8';
+        x.shadowBlur = 14;
+      }
+      x.drawImage(no ? tint(b, '#05070c') : b, 0, 0, size, size);
     })
     .catch(() => {});
   return c;
@@ -325,9 +361,9 @@ function menu() {
   P('', '連勝擂台', S.best ? `最高 ${S.best} 連勝` : '看你能贏幾場', 'b_shigan_1', () => streak(), 1);
   P('', '練習場', '慢慢練，不會輸', 'b_xiaolou_0', () => free('gym'), 1);
   P('', '人物介紹', '每個人的故事和招式', 'b_zhiyuan_0', () => book(), 1);
-  P('', '怎麼玩', '一分鐘看懂', 'granny_0', () => howto(), 1);
+  P('', '怎麼玩', '三張圖看懂', 'granny_0', () => howto(), 1);
   P('w s', '設定', '聲音、難度、特效', 'bg6', () => settings().then(menu));
-  $('.pan.s', g).style.height = '84px';
+  
 }
 
 // ───────── 選人、選場地 ─────────
@@ -367,7 +403,8 @@ function pick(title, opt = {}) {
     for (const id of opt.only || ORDER) {
       const no = locked(id),
         b = el(`<button class="fc ${no ? 'no' : ''}" data-id="${id}" style="--c:${FIGHTERS[id].c}"><b></b></button>`);
-      b.prepend(face(id));
+      b.prepend(face(id, no));
+      if (no) b.append(el(LOCK));
       $('b', b).textContent = no ? '？？？' : FIGHTERS[id].n;
       if (opt.tag?.[id]) {
         const t = el('<span class="tg"></span>');
@@ -551,7 +588,8 @@ function book() {
   for (const id of ORDER) {
     const no = locked(id),
       b = el(`<button class="fc ${no ? 'no' : ''}" data-id="${id}" style="--c:${FIGHTERS[id].c}"><b></b></button>`);
-    b.prepend(face(id));
+    b.prepend(face(id, no));
+      if (no) b.append(el(LOCK));
     $('b', b).textContent = no ? '？？？' : FIGHTERS[id].n;
     b.onclick = () => {
       if (no) {
@@ -738,7 +776,7 @@ async function chapter(i) {
     miss = 0,
     half = 0; // miss：輸過幾次；half：最終話打到第幾段
   audio.music('story');
-  warm(c.stage, ...[c.foe, me].flatMap((k) => ['f_' + k, 'b_' + k + '_0', 'b_' + k + '_1', 'fx_' + k]));
+  warm(c.stage, ...[c.foe, me].flatMap((k) => ['f_' + k, 'b_' + k + '_0', 'b_' + k + '_1', 'fx_' + k, 'h_' + k]));
   if (audio.ok) audio.load(c.boss ? 'boss' : song(c.stage)).catch(() => {});
   await talk(c.pre, c.stage, 'asai', c.t);
   for (;;) {
@@ -801,7 +839,7 @@ async function chapter(i) {
     miss++;
     const k = await result(
       r,
-      '燈滅了……',
+      r.b.timeup ? '時間到，他的火比較多' : '燈滅了……',
       [['再打一次', 'again', 'red'], ...(S.diff !== 'easy' ? [['調成輕鬆', 'easy']] : []), ['回故事', 'back', 'gray']],
       '對手也打累了，下一場力氣會變小。<br>小祕訣：先看他的燈火往哪邊，再決定怎麼守。',
     );
@@ -1003,7 +1041,7 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
     i.style.cssText = `left:${x};top:${y};height:${h}vh;${id === 'zhue' ? 'transform:translateX(-50%);opacity:.92' : f ? 'transform:scaleX(-1)' : ''}`;
     cast.append(i);
   }
-  const need = ['bg1', 'story1', 'p_asai', ...ORDER.map((i) => 'b_' + i + '_0')];
+  const need = ['bg1', 'story1', 'p_asai', ...ORDER.map((i) => 'h_' + i)];
   let n = 0;
   const L = $('#load');
   L.textContent = '準備中';

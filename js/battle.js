@@ -11,7 +11,9 @@ const $ = (h) => {
 };
 const REVEAL = { easy: 0.3, normal: 0.62, hard: 0.95 }; // 燈火過多久才會歪給你看
 const LEAN = { high: 0, mid: 1.25, low: 2.2, all: 0 }; // 火往哪邊歪（0＝往上，數字越大越往前、往下）
-const RINGW = { easy: [0.13, 0.27], normal: [0.085, 0.19], hard: [0.062, 0.145] };
+const RINGW = { easy: [0.26, 0.54], // 輕鬆：比原本寬一倍
+  normal: [0.085, 0.19], hard: [0.062, 0.145] };
+const LIMIT = 84; // 輕鬆難度：打到第 84 秒就比誰的火多。正在出的招會先打完，所以最晚 90 秒分勝負
 const STN = { slow: '耳鳴', bleed: '抓傷', bind: '綁住', wet: '濕透', numb: '麻痺', hard: '石膚', haste: '順風', slow1: '腳痛' };
 
 export class Battle {
@@ -41,7 +43,8 @@ export class Battle {
     S.slow = 1;
     S.lines = null;
     S.hideLamp = false;
-    S.tight = !!o.two && matchMedia('(orientation:landscape) and (max-height:860px) and (max-width:999px)').matches;
+    this.clockT = 0;
+    this.seen = 0;
     S.setScene(o.art.bg, STAGES[o.bg].amb || AMB[o.bg], 0.85);
     S.resize();
     const g = S.gapX;
@@ -61,6 +64,9 @@ export class Battle {
     });
     this.hud();
     this.pads();
+    // 按鍵擺好以後，擂台才是真正的大小，兩人的距離要用這時候的寬度算
+    S.resize();
+    for (const a of S.actors) a.bx = a.side * S.gapX;
   }
   // ── 血條和按鈕 ──
   hud() {
@@ -73,15 +79,15 @@ export class Battle {
         `<div class="bar b${i}"><canvas class="face" width="96" height="96"></canvas><div class="bx"><div class="nm"><b></b><i class="sts"></i></div><div class="hp"><u></u><s></s><em></em></div><div class="oil"><s></s><em>奧義</em></div></div></div>`,
       );
       e.querySelector('b').textContent = n;
+      e.style.setProperty('--c', p.shadow ? '#4a2a86' : s.f.c);
       h.append(e);
       const c = e.querySelector('canvas').getContext('2d', { willReadFrequently: true }),
-        b = this.art.b[i][0],
-        w = b.width * 0.62;
+        b = this.art.h[i];
       if (i) {
         c.translate(96, 0);
         c.scale(-1, 1);
       }
-      c.drawImage(b, b.width * 0.19, b.height * 0.08, w, w, 0, 0, 96, 96);
+      c.drawImage(b, 0, 0, 96, 96);
       return {
         e,
         hp: e.querySelector('.hp s'),
@@ -94,6 +100,8 @@ export class Battle {
         l: 1,
       };
     });
+    this.left = $('<div class="left" hidden></div>');
+    h.append(this.left);
   }
   pads() {
     const w = this.el.pads;
@@ -119,7 +127,7 @@ export class Battle {
         };
       for (const d of DIRS) {
         const b = $(
-          `<button class="dir d-${flip && d === 'r' ? 'l' : flip && d === 'l' ? 'r' : d}"><b></b><small></small><kbd>${flip ? { u: '↑', r: '←', d: '↓', l: '→' }[d] : { u: 'W', r: 'D', d: 'S', l: 'A' }[d]}</kbd></button>`,
+          `<button class="dir d-${flip && d === 'r' ? 'l' : flip && d === 'l' ? 'r' : d}"><b></b><small></small><i hidden></i><kbd>${flip ? { u: '↑', r: '←', d: '↓', l: '→' }[d] : { u: 'W', r: 'D', d: 'S', l: 'A' }[d]}</kbd></button>`,
         );
         P.d[d] = b;
         cr.append(b);
@@ -181,7 +189,10 @@ export class Battle {
         : { jump: '跳', block: '擋', duck: '蹲', counter: '反擊', power: '變強', taunt: '擾亂', oil: '燈油＋', heal: '補血×' + s.heals }[
             r.kind
           ];
-      b.querySelector('small').textContent = t + (r.oil ? '　油' + r.oil : '');
+      b.querySelector('small').textContent = t;
+      const o = b.querySelector('i');
+      o.hidden = !r.oil;
+      o.textContent = r.oil ? '油' + r.oil : '';
       b._no = null;
     }
     P.mid.textContent = GROUPS[g].n;
@@ -198,7 +209,7 @@ export class Battle {
   press(i, d) {
     if (this.dead || this.paused) return;
     this.key[i] = { d, t: performance.now() };
-    if (this.mode !== 'play' || this.p[i].ctrl !== 'human') return;
+    if (this.mode !== 'play' || this.p[i].ctrl !== 'human' || this.nudge?.i === i) return;
     const s = this.s[i],
       g = this.g[i];
     if (this.lock && !this.lock(i, g, d)) {
@@ -233,7 +244,7 @@ export class Battle {
     const r = this.ring;
     if (!r || r.at[i] !== undefined || this.p[i].ctrl !== 'human') return;
     const dt = this.S.time - r.t1;
-    if (dt < -0.5 && r.t1 - r.t0 > 0.75) return;
+    if (dt < -Math.max(0.5, RINGW[this.diff][1]) && r.t1 - r.t0 > 0.75) return;
     r.at[i] = dt;
     const w = RINGW[this.diff],
       a = Math.abs(dt),
@@ -248,6 +259,7 @@ export class Battle {
   say(i, t) {
     const P = this.pad[i];
     if (!P) return;
+    if (this.hush) return this.hush(t);
     P.txt.textContent = t;
     P.e.classList.remove('warn');
     void P.e.offsetWidth;
@@ -258,8 +270,35 @@ export class Battle {
   update(dt) {
     if (this.dead || this.paused) return;
     this.S.update(dt);
+    this.tick?.(dt);
+    this.count();
     if (this.mode === 'play') this.play(Math.min(dt, 0.05));
     this.show(dt);
+  }
+  count() {
+    // 輕鬆難度的時間限制。用真正的時間算，手機變慢也一樣準
+    const now = performance.now(),
+      d = this.seen ? Math.min(1, (now - this.seen) / 1000) : 0;
+    this.seen = now;
+    if (this.diff !== 'easy' || this.gym || this.puppet || this.mode === 'intro' || this.mode === 'over') {
+      this.left.hidden = true;
+      return;
+    }
+    this.clockT += d;
+    const n = Math.max(0, Math.ceil(LIMIT - this.clockT));
+    this.left.hidden = n > 15;
+    if (n <= 15 && this._left !== n) {
+      this._left = n;
+      this.left.textContent = n ? `剩 ${n} 秒` : '時間到';
+      if (n && n <= 5) this.audio.sfx('tick');
+    }
+    if (this.clockT >= LIMIT && this.mode === 'play') {
+      const [a, b] = this.s;
+      this.timeup = true;
+      a.cmd = b.cmd = this.nudge = null;
+      // 一樣多的時候：跟電腦打算人贏，兩個人打就看誰打出的傷害多
+      this.over(a.hp < b.hp || (a.hp === b.hp && this.two && a.log.hits < b.log.hits) ? 0 : 1);
+    }
   }
   play(dt) {
     this.time += dt;
@@ -271,6 +310,8 @@ export class Battle {
         else C.think(this.ai[i], this.s[i], this.s[1 - i], dt);
       }
     if (this.nudge) {
+      // 招已經放出去了：這 0.16 秒裡就算又按了別的鍵，打出去的還是原本那一招
+      this.s[this.nudge.i].cmd = this.nudge.m;
       this.nudge.t -= dt;
       if (this.nudge.t > 0) {
         const j = 1 - this.nudge.i,
@@ -293,7 +334,7 @@ export class Battle {
       if (!m || this.s[i].cmd !== m) continue;
       if (m.g === 'aid') this.aid(i);
       else {
-        this.nudge = { i, t: 0.16 };
+        this.nudge = { i, m, t: 0.16 };
         this.audio.sfx('go');
         this.S.actors[i].white = 0.9;
         return;
@@ -403,7 +444,8 @@ export class Battle {
                       ? '放開就出招！'
                       : '出招！'
                     : s.f.m[m.g][m.d] + '　集氣中';
-          if (P._x !== x) {
+          if (this.hush) P._x = P.txt.textContent = '';
+          else if (P._x !== x) {
             P._x = x;
             P.txt.textContent = x;
           }
@@ -756,6 +798,9 @@ export class Battle {
       });
     }
     await this.w(0.06);
+    if (this.diff === 'easy' && this.ring)
+      // 輕鬆：慢一點點也等你點
+      for (let k = 0; k < 6 && this.p.some((p, j) => p.ctrl === 'human' && this.ring.at[j] === undefined); k++) await this.w(0.06);
     const [ra, rd] = this.grades(i),
       r = C.settle(this.s[i], this.s[1 - i], o, ra, rd);
     this.numb(D, r.dmg, art);
@@ -1009,10 +1054,16 @@ export class Battle {
     // 燈滅了
     this.ko = true;
     this.mode = 'over';
+    const up = this.timeup;
     const S = this.S,
       L = S.actors[k],
       W = S.actors[1 - k];
     this.audio.music(null, 0.4);
+    for (const X of S.actors) {
+      X.aura = null;
+      X.leanTo = X.tallTo = 0;
+      X.arrow = '';
+    }
     L.fire = 0;
     L.flame = 0;
     S.slow = 0.28;
@@ -1083,7 +1134,7 @@ export class Battle {
         c.translate(w / 2, h * 0.24);
         c.scale(z, z);
         c.globalAlpha = q > 0.88 ? (1 - q) / 0.12 : 1;
-        st.text('燈滅！', Math.min(130 * st.u, w * 0.2), '#ffe14a', '#140a10', '#d62a1c');
+        st.text(up ? '時間到！' : '燈滅！', Math.min(130 * st.u, w * 0.2), '#ffe14a', '#140a10', '#d62a1c');
       },
     });
     this.audio.sfx('gong');
@@ -1131,6 +1182,7 @@ export class Battle {
     if (this.dead) return;
     say('開打！', 150, '#ffe14a', 0.6);
     this.audio.sfx('drum');
+    for (const X of [A, B]) S.clock.to(X, { x: X.bx }, 0.12, ease.out);
     this.mode = 'play';
     if (this.after) this.after();
   }

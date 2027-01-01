@@ -1065,52 +1065,6 @@ b,
 .g b {
   text-shadow: 0 2px 0 #0008;
 }
-.pads.two {
-  display: flex;
-  gap: 12px;
-}
-.pads.two .pad {
-  flex: 1;
-}
-.pads.two .keys {
-  grid-template-columns: 1fr;
-  gap: 8px;
-}
-.pads.two .grp {
-  order: -1;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-.pads.two .g {
-  font-size: 18px;
-  aspect-ratio: auto;
-  height: 44px;
-  border-radius: 22px;
-}
-.pads.two .g.on {
-  transform: none;
-}
-.pads.two .cross {
-  grid-template-rows: repeat(3, 50px);
-  gap: 4px;
-}
-.pads.two .dir b {
-  font-size: 12.5px;
-  letter-spacing: -0.05em;
-}
-.pads.two .dir small {
-  font-size: 10px;
-}
-.pads.two .gauge {
-  height: 26px;
-}
-.pads.two .gauge em {
-  font-size: 12px;
-  line-height: 21px;
-}
-.pads.two .mid {
-  font-size: 22px;
-}
 /* 小視窗 */
 #pop {
   position: absolute;
@@ -1418,26 +1372,6 @@ kbd {
   .pad {
     max-width: 820px;
   }
-  .pads.two {
-    justify-content: center;
-    gap: 40px;
-  }
-  .pads.two .pad {
-    max-width: 560px;
-    margin: 0;
-  }
-  .pads.two .g {
-    height: 50px;
-    border-radius: 25px;
-    font-size: 22px;
-  }
-  .pads.two .dir b {
-    font-size: 17px;
-    letter-spacing: 0;
-  }
-  .pads.two .dir small {
-    font-size: 12px;
-  }
   .dir b {
     font-size: 19px;
   }
@@ -1506,152 +1440,6 @@ kbd {
     grid-template-columns: repeat(4, 1fr);
   }
 }
-/* 橫的、不高的畫面（手機橫拿、小視窗）：按鈕浮在場地上面 */
-@media (orientation: landscape) and (max-height: 860px) {
-  #app[data-s='fight'] #fight {
-    display: block;
-  }
-  .bar {
-    flex: 0 0 26%;
-  }
-  .view {
-    position: absolute;
-    inset: 0;
-  }
-  .pads {
-    position: absolute;
-    inset: auto 0 0;
-    background: none;
-    border: 0;
-    padding: 0 calc(var(--r) + 14px) calc(var(--b) + 8px) calc(var(--l) + 14px);
-    pointer-events: none;
-  }
-  .pad {
-    max-width: none;
-  }
-  .pad > *,
-  .pad button {
-    pointer-events: auto;
-  }
-  .gauge {
-    width: min(38vw, 330px);
-    margin: 0 auto;
-    height: 26px;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(var(--b) + 8px);
-  }
-  .gauge em {
-    line-height: 21px;
-  }
-  .keys {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin: 0;
-  }
-  .cross {
-    width: 258px;
-    grid-template-rows: repeat(3, 48px);
-    opacity: 0.9;
-  }
-  .grp {
-    width: 128px;
-    opacity: 0.94;
-  }
-  .mid {
-    visibility: hidden;
-  }
-  .tip {
-    left: calc(var(--l) + 284px);
-    right: calc(var(--r) + 156px);
-    bottom: calc(var(--b) + 44px);
-    width: auto;
-    max-width: 660px;
-    margin: 0 auto;
-    transform: none;
-    font-size: 14px;
-    line-height: 1.45;
-    padding: 6px 10px;
-  }
-  .tip.gym {
-    left: 50%;
-    right: auto;
-    top: calc(var(--t) + 60px);
-    bottom: auto;
-    transform: translateX(-50%);
-    padding: 3px 8px;
-    white-space: nowrap;
-  }
-  .tip.gym span {
-    display: none;
-  }
-  .pads.two {
-    gap: 0;
-    justify-content: space-between;
-  }
-  .pads.two .pad {
-    flex: 0 0 232px;
-    margin: 0;
-    position: relative;
-  }
-  .pads.two .gauge {
-    position: relative;
-    width: 100%;
-    bottom: auto;
-    order: 2;
-  }
-  .pads.two .keys {
-    display: grid;
-    grid-template-columns: 1fr;
-    margin-top: 6px;
-  }
-  .pads.two .grp {
-    width: auto;
-  }
-  .pads.two .cross {
-    width: auto;
-    grid-template-rows: repeat(3, 40px);
-  }
-  .pads.two .g {
-    height: 38px;
-    font-size: 18px;
-  }
-}
-@media (orientation: landscape) and (min-width: 1000px) and (min-height: 561px) and (max-height: 860px) {
-  .cross {
-    width: 318px;
-    grid-template-rows: repeat(3, 54px);
-  }
-  .grp {
-    width: 148px;
-  }
-  .gauge {
-    height: 32px;
-    width: 380px;
-  }
-  .gauge em {
-    line-height: 27px;
-    font-size: 17px;
-  }
-  .tip {
-    left: 350px;
-    right: 180px;
-    bottom: 52px;
-    font-size: 17px;
-    padding: 9px 14px;
-  }
-  .pads.two .pad {
-    flex-basis: 290px;
-  }
-  .pads.two .cross {
-    grid-template-rows: repeat(3, 46px);
-  }
-  .pads.two .g {
-    height: 44px;
-  }
-}
 @media (orientation: portrait) and (max-width: 819px) {
   .who img.L {
     left: -4%;
@@ -1662,17 +1450,6 @@ kbd {
   .who img.off,
   .who img.sh.off {
     opacity: 0;
-  }
-}
-@media (max-height: 640px) and (orientation: portrait) {
-  .cross {
-    grid-template-rows: repeat(3, 50px);
-  }
-  .grp {
-    gap: 7px;
-  }
-  .keys {
-    grid-template-columns: 1fr 112px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
