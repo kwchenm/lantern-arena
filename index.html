@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>燃燈擂台</title>
+<meta name="claude:search" content="燃燈擂台：原創的對戰遊戲，採英傑傳風格的深色金框介面。舞獅鼓手阿獅帶著命燈上台，和虎嬸、小樓、水生、阿霓、石敢當、紙鳶、燭蛾君對打。選顏色和方向、按住集氣、放開出招，看對手的燈火猜他打哪裡。有八話故事、自由對戰、雙人對戰、連勝擂台和練習場。手機直拿、橫拿和電腦都能玩，進度會自動存檔。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/eiketsu.css">
+</head>
+<body>
+<div id="app" data-s="title">
+
+  <section id="title" class="scr">
+    <div class="cover"><img class="bgi" alt=""><div class="rays"></div><div class="cast"></div><img class="hero" alt=""></div>
+    <h1><span>燃燈</span><span>擂台</span></h1>
+    <p class="tag">燈滅了，就算輸！</p>
+    <button class="btn big" id="go">點燈開始</button>
+    <p class="load" id="load"></p>
+  </section>
+
+  <section id="menu" class="scr"></section>
+  <section id="pick" class="scr"></section>
+  <section id="book" class="scr"></section>
+  <section id="story" class="scr"><img class="bgi" alt=""><div class="who"></div><div class="talk"><b class="nm"></b><p></p><i></i></div><button class="skip">跳過</button><h2 class="chap"></h2></section>
+
+  <section id="fight" class="scr">
+    <div class="view"><canvas id="cv"></canvas><div class="hud"></div><div class="tip" hidden></div><button class="pause" aria-label="暫停">Ⅱ</button></div>
+    <div class="pads"></div>
+  </section>
+
+  <div id="wait" hidden><div class="wick"></div><p>點燈中……</p></div>
+  <div id="pop" hidden></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

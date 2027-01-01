@@ -1,0 +1,468 @@
+/* 英傑傳風格的介面覆蓋：深炭藍半透明底板、雙層金框、奶油白與金字 */
+/* 思源宋體的子集，授權見 a/OFL-NotoSerifTC.txt */
+@font-face {
+  font-family: EikSerif;
+  src: url(../a/serif.woff2) format('woff2');
+  font-display: swap;
+}
+:root {
+  --dis: EikSerif, 'Noto Serif TC', 'PMingLiU', serif;
+  --ink: #0a0c11;
+  --night: #0b0f17;
+  --paper: #f4f1e4;
+  --saf: #caa052;
+  --red: #f2543f;
+}
+body,
+.top span,
+.pan b,
+.show h2 {
+  font-family: EikSerif, 'Noto Serif TC', 'PMingLiU', 'Noto Sans TC', 'Microsoft JhengHei', serif;
+}
+#title {
+  background: #0a0c11;
+}
+#title h1 span {
+  color: #f5d06a;
+  -webkit-text-stroke: 0.035em #2a1404;
+  filter: drop-shadow(0.05em 0.06em 0 #000);
+}
+#title h1 span + span {
+  color: #ffe39a;
+}
+.tag {
+  color: #f4f1e4;
+}
+#menu,
+#pick,
+#book {
+  background: linear-gradient(#1e2736, #0b0f17);
+}
+/* 按鈕：深色面、雙層金框，不歪斜 */
+.btn {
+  color: #f5d06a;
+  background: linear-gradient(#242d3c, #10141c);
+  border: 2px solid #caa052;
+  box-shadow:
+    inset 0 0 0 2px #0b0f17,
+    inset 0 0 0 3px #8a622c,
+    0 3px 6px rgba(0, 0, 0, 0.6);
+  transform: none;
+  text-shadow: 0 2px 0 #000;
+}
+.btn > * {
+  transform: none;
+}
+.btn:active {
+  transform: translateY(2px);
+}
+.btn.red {
+  background: linear-gradient(#5a1d18, #2a0c09);
+  color: #ffe39a;
+}
+.btn.gray {
+  background: linear-gradient(#2c3442, #141a25);
+  color: #bdb29a;
+}
+/* 頂部列與返回鍵 */
+.top {
+  color: #f5d06a;
+  text-shadow: 0 2px 0 #000;
+}
+.top .bk {
+  background: #141a25;
+  color: #f5d06a;
+  border: 2px solid #caa052;
+  clip-path: none;
+}
+.top small {
+  color: #bdb29a;
+}
+/* 面板、頭像、卡片：金框 */
+.pan,
+.show,
+.fc {
+  border: 2px solid #caa052;
+  outline: 1px solid #8a622c;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 1px #0a0c11;
+  border-radius: 0;
+}
+.pan::after {
+  background: linear-gradient(180deg, transparent 35%, rgba(11, 15, 23, 0.9));
+}
+.pan small {
+  color: #f4f1e4;
+}
+.pan b,
+.show h2 {
+  color: #f5d06a;
+  -webkit-text-stroke: 3px #0a0c11;
+}
+.show p,
+.st,
+.fc b {
+  background: rgba(11, 15, 23, 0.88);
+  color: #f4f1e4;
+  border-top: 1px solid #8a622c;
+}
+.fc.on {
+  outline: 2px solid #f5d06a;
+}
+.fc .tg {
+  background: linear-gradient(#8a6526, #4a3011);
+  color: #f5d06a;
+}
+/* 選擇鈕 */
+.seg button {
+  background: linear-gradient(#242d3c, #10141c);
+  border: 2px solid #8a622c;
+  outline: 1px solid #0a0c11;
+  color: #f4f1e4;
+}
+.seg button.on {
+  background: linear-gradient(#8a6526, #4a3011);
+  color: #f5d06a;
+  outline-color: #caa052;
+}
+/* ── 彩繪頭像是有背景的長方形：全部放進金框 ── */
+.show {
+  background: linear-gradient(#1e2736, #0b0f17);
+}
+.show::before {
+  background: linear-gradient(90deg, transparent, var(--c, #444));
+  inset: 0;
+  opacity: 0.3;
+  animation: none;
+}
+.show img {
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  height: calc(100% - 24px);
+  width: 38%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border: 2px solid #caa052;
+  outline: 2px solid #0a0c11;
+  box-shadow: 0 0 0 3px #8a622c;
+}
+.show .tx {
+  width: calc(62% - 40px);
+}
+.pan .cut {
+  height: 100%;
+  width: 56%;
+  right: 0;
+  top: 0;
+  object-fit: cover;
+  object-position: 50% 16%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
+}
+.pan {
+  background: linear-gradient(#242d3c, #10141c);
+}
+.who {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.who img,
+.who img.L,
+.who img.R {
+  bottom: calc(var(--b) + 176px);
+  height: min(38vh, 62vw);
+  border: 3px solid #caa052;
+  outline: 2px solid #0a0c11;
+  box-shadow:
+    0 0 0 4px #8a622c,
+    0 8px 20px rgba(0, 0, 0, 0.7);
+  filter: none;
+}
+.who img.L {
+  left: 18px;
+}
+.who img.R {
+  right: 18px;
+}
+.who img.off {
+  filter: brightness(0.45);
+}
+.who img.sh {
+  filter: brightness(0.5) sepia(1) hue-rotate(215deg) saturate(2.6);
+}
+/* 對話框：深色底、雙層金框 */
+.talk {
+  background: linear-gradient(rgba(30, 39, 54, 0.94), rgba(11, 15, 23, 0.96));
+  color: #f4f1e4;
+  border: 2px solid #caa052;
+  outline: 2px solid #0a0c11;
+  box-shadow: inset 0 0 0 2px #0a0c11, inset 0 0 0 3px #8a622c;
+  text-shadow: 1px 2px 0 #000;
+}
+#story.nar .talk {
+  box-shadow: none;
+}
+.talk .nm {
+  transform: none;
+  border: 2px solid #caa052;
+  outline: 1px solid #0a0c11;
+  color: #ffe39a;
+}
+.talk i::after {
+  color: #f5d06a;
+}
+/* 戰鬥頭像 */
+.face {
+  border: 2px solid #caa052;
+  outline: 1px solid #0a0c11;
+  background: #1a120c;
+}
+@media (min-width: 820px) and (min-height: 561px) {
+  .who img,
+  .who img.L,
+  .who img.R {
+    bottom: calc(var(--b) + 196px);
+    height: 46vh;
+  }
+  .who img.L {
+    left: 7%;
+  }
+  .who img.R {
+    right: 7%;
+  }
+  .show img {
+    width: 260px;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .who img,
+  .who img.L,
+  .who img.R {
+    bottom: calc(var(--b) + 124px);
+    height: calc(100vh - 150px);
+  }
+  .show img {
+    width: 44%;
+  }
+  .duo .show .tx {
+    width: calc(56% - 36px);
+  }
+}
+/* ── 封面：端正的金字，不要放射光條 ── */
+#title .rays {
+  background: linear-gradient(rgba(10, 12, 17, 0.55), transparent 40%, rgba(10, 12, 17, 0.75));
+  inset: 0;
+  animation: none;
+}
+#title h1 {
+  transform: none;
+  font-family: EikSerif, 'Noto Serif TC', 'PMingLiU', serif;
+  font-weight: 900;
+}
+.hero {
+  height: 50%;
+  bottom: 1%;
+}
+@media (min-width: 820px) and (min-height: 561px) {
+  .hero {
+    height: 62%;
+    left: 72%;
+    bottom: 3%;
+  }
+  #title h1 {
+    font-size: min(19vh, 14vw);
+    top: 9vh;
+    left: -34%;
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .hero {
+    height: 80%;
+    left: 76%;
+  }
+}
+/* 描邊畫在字的後面，才不會把字蓋掉 */
+.pan b,
+.show h2 {
+  paint-order: stroke fill;
+}
+.pan small {
+  -webkit-text-stroke: 0;
+  text-shadow: 1px 1px 2px #000;
+}
+/* ── 對戰：血條、按鈕、集氣條 ── */
+.hp,
+.oil,
+.b1 .hp,
+.b1 .oil {
+  transform: none;
+  border: 1px solid #0a0c11;
+  outline: 1.5px solid #caa052;
+  background: #141a25;
+}
+.nm {
+  color: #f4f1e4;
+}
+.pause {
+  background: linear-gradient(#242d3c, #10141c);
+  color: #f5d06a;
+  border: 2px solid #caa052;
+  outline: 1px solid #0a0c11;
+}
+@media (orientation: portrait) {
+.pads {
+  background: linear-gradient(#1e2736, #0b0f17);
+  border-top: 2px solid #caa052;
+}
+}
+.gauge {
+  background: #0a0c11;
+  border: 2px solid #0a0c11;
+  outline: 2px solid #caa052;
+}
+.dir {
+  background: linear-gradient(rgba(10, 12, 17, 0.1), rgba(10, 12, 17, 0.55)), linear-gradient(var(--gc), var(--gd));
+  border: 2px solid #caa052;
+  outline: 1px solid #0a0c11;
+  box-shadow: inset 0 0 0 2px #0a0c11, inset 0 0 0 3px #8a622c;
+  border-radius: 4px;
+  color: #fff6dc;
+}
+.g {
+  border: 2px solid #caa052;
+  outline: 1px solid #0a0c11;
+}
+.g.on {
+  outline: 3px solid #ffe39a;
+}
+kbd {
+  background: #10141c;
+  color: #f5d06a;
+  border: 1px solid #8a622c;
+}
+.tip,
+.win {
+  background: linear-gradient(rgba(30, 39, 54, 0.97), rgba(11, 15, 23, 0.98));
+  color: #f4f1e4;
+  border: 2px solid #caa052;
+  outline: 2px solid #0a0c11;
+  box-shadow: inset 0 0 0 2px #0a0c11, inset 0 0 0 3px #8a622c;
+}
+.tip b,
+.win h2,
+.win h2.g {
+  color: #f5d06a;
+}
+.win h2.v {
+  color: #c9a8ff;
+}
+.win h2 {
+  font-family: EikSerif, 'Noto Serif TC', 'PMingLiU', serif;
+}
+.tip button,
+.win .seg button {
+  background: linear-gradient(#242d3c, #10141c);
+  color: #f4f1e4;
+  border: 2px solid #8a622c;
+  outline-color: #0a0c11;
+}
+.tip button.on,
+.win .seg button.on {
+  background: linear-gradient(#8a6526, #4a3011);
+  color: #ffe39a;
+}
+.win .bt:has(.btn:only-child) {
+  background: #0d121b;
+}
+.win dt {
+  background: linear-gradient(#8a6526, #4a3011);
+  color: #ffe39a;
+}
+.skip {
+  background: linear-gradient(#242d3c, #10141c);
+  color: #f5d06a;
+  border: 2px solid #caa052;
+}
+.chs .tg {
+  background: linear-gradient(#8a6526, #4a3011);
+  color: #ffe39a;
+}
+
+.pan.s img {
+  filter: brightness(0.5);
+}
+/* 寬畫面的封面：夥伴在左右後方站成一排，標題不被擋到 */
+@media (min-width: 820px) and (min-height: 561px) {
+  .cast {
+    display: block;
+  }
+  .cast img {
+    top: auto !important;
+    bottom: 5%;
+    height: 36vh !important;
+  }
+  .cast img:nth-child(1) {
+    left: 52% !important;
+    bottom: 22%;
+    height: 32vh !important;
+  }
+  .cast img:nth-child(2) {
+    left: 1% !important;
+    height: 42vh !important;
+  }
+  .cast img:nth-child(3) {
+    left: auto !important;
+    right: 0;
+  }
+  .cast img:nth-child(4) {
+    left: 20% !important;
+    bottom: 24%;
+    height: 28vh !important;
+    display: none;
+  }
+  .cast img:nth-child(5) {
+    left: auto !important;
+    right: 15%;
+    bottom: 30%;
+    height: 28vh !important;
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 819px) {
+  .cast img:nth-child(1) {
+    display: none;
+  }
+}
+/* 大螢幕：按鍵區用同一種深炭藍，選單與選角整個放大 */
+@media (min-height: 861px) {
+  #fight,
+  #app[data-s='fight'] .pads {
+    background-color: #141d2b;
+  }
+  #app[data-s='fight'] .pads {
+    background: linear-gradient(#1b2636, #0b1018);
+  }
+}
+@media (min-width: 1500px) and (min-height: 861px) {
+  #menu .scrl {
+    zoom: 1.15;
+  }
+  #pick .scrl {
+    zoom: 1.35;
+  }
+  #pick .stg {
+    zoom: 1.6;
+  }
+}
+@media (min-width: 820px) and (max-aspect-ratio: 3/2) {
+  .cast img:nth-child(3) {
+    display: none;
+  }
+}
+.chap {
+  background: linear-gradient(90deg, rgba(20, 29, 43, 0.95), #6b1a12 30%, #6b1a12 70%, rgba(20, 29, 43, 0.95));
+  border-block: 3px double #d6b25e;
+  color: #ffe39a;
+}
