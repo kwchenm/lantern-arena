@@ -292,10 +292,11 @@ export class Battle {
       this.left.textContent = n ? `剩 ${n} 秒` : '時間到';
       if (n && n <= 5) this.audio.sfx('tick');
     }
-    if (this.clockT >= LIMIT && this.mode === 'play') {
+    // nudge：招已經放出去、正要打到。要等它打完才結算，不然那一招會憑空不見
+    if (this.clockT >= LIMIT && this.mode === 'play' && !this.nudge) {
       const [a, b] = this.s;
       this.timeup = true;
-      a.cmd = b.cmd = this.nudge = null;
+      a.cmd = b.cmd = null;
       // 一樣多的時候：跟電腦打算人贏，兩個人打就看誰打出的傷害多
       this.over(a.hp < b.hp || (a.hp === b.hp && this.two && a.log.hits < b.log.hits) ? 0 : 1);
     }
